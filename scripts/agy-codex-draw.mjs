@@ -462,10 +462,14 @@ async function callDirectNovelAiV5({ naiCfg, prompt, selfRef, asSticker, explici
     scenePrompt = `nsfw, rating:explicit, ${scenePrompt}`;
   }
   const artistStr = preset.artist_string ? `${preset.artist_string}, ` : '';
-  const basePrompt = `${artistStr}${scenePrompt}, best quality, amazing quality, very aesthetic, masterpiece, absurdres, no text`;
-  const partnerFaceBlock = '1.4::male face, 1boy face, boy face, male head, male hair, male eyes, full body male, male chest, male upper body::, ';
-  let rawNegBase = String((isNsfw ? bank.global_neg_nsfw : bank.global_neg_sfw) || 'lowres, bad anatomy, bad hands, worst quality, watermark, text');
-  if (preset.allow_sweat) {
+  const basePrompt = preset.quality_toggle === false
+    ? `${artistStr}${scenePrompt}, very aesthetic, masterpiece, no text`
+    : `${artistStr}${scenePrompt}, best quality, amazing quality, very aesthetic, masterpiece, absurdres, no text`;
+  const partnerFaceBlock = '1.8::male face, detailed male face, male eyes, 1boy face, boy face, glasses, eyewear, bishounen, male portrait::, ';
+  let rawNegBase = preset.custom_uc
+    ? `${isNsfw ? '' : 'nsfw, rating:explicit, nude, nipples, pussy, penis, sex, '}${preset.custom_uc}`
+    : String((isNsfw ? bank.global_neg_nsfw : bank.global_neg_sfw) || 'lowres, bad anatomy, bad hands, worst quality, watermark, text');
+  if (preset.allow_sweat && !preset.custom_uc) {
     rawNegBase = rawNegBase.replace(/\b(?:shiny\s+skin|glossy\s+skin|oily\s+skin|wet\s+skin|sweat)\s*,?\s*/gi, '');
   }
   const negPrompt = partnerFaceBlock + rawNegBase;
@@ -478,8 +482,8 @@ async function callDirectNovelAiV5({ naiCfg, prompt, selfRef, asSticker, explici
     sampler: preset.sampler || 'k_euler_ancestral',
     steps: 28,
     n_samples: 1,
-    ucPreset: 0,
-    qualityToggle: true,
+    ucPreset: typeof preset.uc_preset === 'number' ? preset.uc_preset : 0,
+    qualityToggle: typeof preset.quality_toggle === 'boolean' ? preset.quality_toggle : true,
     autoSmea: false,
     sm: false,
     sm_dyn: false,
@@ -488,11 +492,11 @@ async function callDirectNovelAiV5({ naiCfg, prompt, selfRef, asSticker, explici
     legacy: false,
     legacy_v3_extend: false,
     legacy_uc: false,
-    deliberate_euler_ancestral_bug: false,
-    prefer_brownian: true,
+    deliberate_euler_ancestral_bug: typeof preset.deliberate_euler_ancestral_bug === 'boolean' ? preset.deliberate_euler_ancestral_bug : false,
+    prefer_brownian: typeof preset.prefer_brownian === 'boolean' ? preset.prefer_brownian : true,
     add_original_image: true,
     cfg_rescale: typeof preset.cfg_rescale === 'number' ? preset.cfg_rescale : 0.16,
-    noise_schedule: 'karras',
+    noise_schedule: preset.noise_schedule || 'karras',
     seed,
     use_coords: false,
     normalize_reference_strength_multiple: false,
@@ -504,58 +508,62 @@ async function callDirectNovelAiV5({ naiCfg, prompt, selfRef, asSticker, explici
     const usePriv = Boolean(privateRef) && !isChibi;
     const relRef = usePriv ? (bank.private_ref || bank.default_ref || '') : (bank.default_ref || '');
     const absRef = relRef ? path.resolve(ROOT, relRef) : '';
-    if (absRef && fs.existsSync(absRef)) {
+    const refStrength = isChibi
+      ? (typeof preset.ref_strength === 'number' ? preset.ref_strength : 0.55)
+      : (isNsfw
+        ? (typeof preset.nsfw_ref_strength === 'number' ? preset.nsfw_ref_strength : (isV5Model ? 0.70 : 0.84))
+        : (typeof preset.ref_strength === 'number' ? preset.ref_strength : 0.76));
+    const baseCharSfw = bank.char_sfw || '1girl';
+    const baseCharPriv = bank.char_priv_sfw || baseCharSfw;
+    const baseCharNsfw = bank.char_nsfw || baseCharSfw;
+    let charP = isNsfw
+      ? `${baseCharNsfw}, nsfw, heavy blush, ${hasPartner ? 'loving gaze, affectionate blissful expression' : 'alluring expression'}`
+      : (usePriv ? baseCharPriv : baseCharSfw);
+    if (isChibi) charP = `chibi, super deformed, ${baseCharSfw}`;
+    let charN = String((isNsfw ? bank.char_neg_nsfw : bank.char_neg_sfw) || '');
+    if (preset.allow_sweat) {
+      charN = charN.replace(/\b(?:shiny\s+skin|glossy\s+skin|oily\s+skin|sweat)\s*,?\s*/gi, '');
+    }
+    const useSplitCoords = Boolean(isV5Model && hasPartner);
+    const selfCenter = useSplitCoords ? { x: 0.44, y: 0.54 } : { x: 0.5, y: 0.5 };
+    const partnerCenter = useSplitCoords ? { x: 0.76, y: 0.52 } : { x: 0.5, y: 0.5 };
+    const charCaptions = [{ char_caption: charP, centers: [selfCenter] }];
+    const negCaptions = [{ char_caption: charN, centers: [selfCenter] }];
+    const charPromptsArr = [{ prompt: charP, uc: charN, center: selfCenter, enabled: true }];
+
+    if (hasPartner) {
+      const maleParts = ['boy, 1.8::faceless, faceless male, blank featureless face, no eyes, shadowed upper face, out-of-frame male head::, pov'];
+      if (/\b(hand|hands|headpat|grabbing|holding|touching|caressing|stroking|hips|waist|thighs)\b/i.test(scenePrompt)) {
+        maleParts.push('pov hands, male hand, masculine hand, unpainted nails');
+      }
+      if (/\b(penis|fellatio|oral|sucking|paizuri|handjob|sex|vaginal|cowgirl|missionary|doggystyle|penetration|insertion)\b/i.test(scenePrompt)) {
+        maleParts.push('human penis, penis');
+      }
+      const maleP = maleParts.join(', ');
+      const maleN = '2.0::male eyes, detailed male face, glasses, eyewear, bishounen, male portrait::, nail polish, feminine hand, old man, ugly bastard, fat man, disembodied limb, floating hands';
+      charCaptions.push({ char_caption: maleP, centers: [partnerCenter] });
+      negCaptions.push({ char_caption: maleN, centers: [partnerCenter] });
+      charPromptsArr.push({ prompt: maleP, uc: maleN, center: partnerCenter, enabled: true });
+    }
+
+    parameters.use_coords = useSplitCoords;
+    parameters.v4_prompt = {
+      caption: { base_caption: basePrompt, char_captions: charCaptions },
+      use_coords: useSplitCoords,
+      use_order: true,
+    };
+    parameters.v4_negative_prompt = {
+      caption: { base_caption: negPrompt, char_captions: negCaptions },
+      legacy_uc: false,
+    };
+    parameters.characterPrompts = charPromptsArr;
+
+    if (refStrength > 0 && absRef && fs.existsSync(absRef)) {
       refUsedPath = absRef;
       const refB64 = fs.readFileSync(absRef).toString('base64');
-      const baseCharSfw = bank.char_sfw || '1girl';
-      const baseCharPriv = bank.char_priv_sfw || baseCharSfw;
-      const baseCharNsfw = bank.char_nsfw || baseCharSfw;
-      let charP = isNsfw
-        ? `${baseCharNsfw}, nsfw, heavy blush, ${hasPartner ? 'loving gaze, affectionate blissful expression' : 'alluring expression'}`
-        : (usePriv ? baseCharPriv : baseCharSfw);
-      if (isChibi) charP = `chibi, super deformed, ${baseCharSfw}`;
-      let charN = String((isNsfw ? bank.char_neg_nsfw : bank.char_neg_sfw) || '');
-      if (preset.allow_sweat) {
-        charN = charN.replace(/\b(?:shiny\s+skin|glossy\s+skin|oily\s+skin|sweat)\s*,?\s*/gi, '');
-      }
-      const refStrength = isChibi
-        ? (preset.ref_strength || 0.55)
-        : (isNsfw
-          ? (isV5Model ? (preset.nsfw_ref_strength || 0.70) : (preset.nsfw_ref_strength || 0.84))
-          : (preset.ref_strength || 0.76));
       const refSecStrength = isV5Model
         ? 0.0
         : (typeof preset.ref_secondary_strength === 'number' ? preset.ref_secondary_strength : 0.35);
-
-      const charCaptions = [{ char_caption: charP, centers: [{ x: 0.5, y: 0.5 }] }];
-      const negCaptions = [{ char_caption: charN, centers: [{ x: 0.5, y: 0.5 }] }];
-      const charPromptsArr = [{ prompt: charP, uc: charN, center: { x: 0.5, y: 0.5 }, enabled: true }];
-
-      if (hasPartner) {
-        const maleParts = ['1boy, faceless male, pov, out-of-frame male'];
-        if (/\b(hand|hands|headpat|grabbing|holding|touching|caressing|stroking|hips|waist|thighs)\b/i.test(scenePrompt)) {
-          maleParts.push('pov hands, male hand, masculine hand, unpainted nails');
-        }
-        if (/\b(penis|fellatio|oral|sucking|paizuri|handjob|sex|vaginal|cowgirl|missionary|doggystyle|penetration|insertion)\b/i.test(scenePrompt)) {
-          maleParts.push('human penis, penis');
-        }
-        const maleP = maleParts.join(', ');
-        const maleN = 'male face, face, head, hair, eyes, nail polish, feminine hand, full body male, male chest, male torso, disembodied limb, floating hands';
-        charCaptions.push({ char_caption: maleP, centers: [{ x: 0.5, y: 0.5 }] });
-        negCaptions.push({ char_caption: maleN, centers: [{ x: 0.5, y: 0.5 }] });
-        charPromptsArr.push({ prompt: maleP, uc: maleN, center: { x: 0.5, y: 0.5 }, enabled: true });
-      }
-
-      parameters.v4_prompt = {
-        caption: { base_caption: basePrompt, char_captions: charCaptions },
-        use_coords: false,
-        use_order: true,
-      };
-      parameters.v4_negative_prompt = {
-        caption: { base_caption: negPrompt, char_captions: negCaptions },
-        legacy_uc: false,
-      };
-      parameters.characterPrompts = charPromptsArr;
       parameters.director_reference_images = [refB64];
       parameters.director_reference_descriptions = [{ caption: { base_caption: 'character', char_captions: [] }, legacy_uc: false }];
       parameters.director_reference_information_extracted = [1.0];

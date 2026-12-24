@@ -1,7 +1,7 @@
 {
-  "default_preset": "pop_cel",
+  "default_preset": "jiaotouzi_3dbody_2dface",
   "default_preset_sticker": "chibi_sticker",
-  "default_preset_general": "graphic_sketch",
+  "default_preset_general": "jiaotouzi_general_raw",
   "default_ref": "assets/self-ref.png",
   "private_ref": "assets/self-private-ref.png",
   "char_sfw": "1girl, short dark hair, blue eyes, cheerful expression",
@@ -12,8 +12,42 @@
   "global_neg_sfw": "lowres, artistic error, scan artifacts, worst quality, bad quality, jpeg artifacts, watermark, text, signature",
   "global_neg_nsfw": "lowres, artistic error, worst quality, bad quality, jpeg artifacts, watermark, text, signature, deformed anatomy",
   "presets": {
+    "jiaotouzi_3dbody_2dface": {
+      "label": "3D立体肉感衣褶×2D水灵日系萌脸（全域主力默认 · CFG 7.0 + rescale 0.6 + k_euler）",
+      "for_self": true,
+      "model": "nai-diffusion-5-full",
+      "sampler": "k_euler",
+      "noise_schedule": "karras",
+      "uc_preset": 3,
+      "quality_toggle": false,
+      "deliberate_euler_ancestral_bug": true,
+      "prefer_brownian": false,
+      "allow_sweat": true,
+      "artist_string": "year 2026, 8k, detailed, high detail, huge complexity, masterwork, masterpiece, best quality, very aesthetic, realistic photography, natural skin texture, natural lighting, realistic lighting, realistic fabric texture, realistic, hair texture, individual hair, strands, fine details, realistic material texture, 1.2::chromatic aberration::, aesthetic, newest, highres, ultra detailed, 1.5::delicate facial features, beautiful face::, gentle curve, depth of field, natural complexion, 1.1::realistic skin texture::, 1.2::pores::, -0.5::flat color, crudely drawn image::, contrast, 1.5::high contrast::, soft lighting, Clear and bright eyes, Skin texture, A face with volume, 1.2::Dark color::, 1.3::artist:freng::, 1.3::artist:kurono_mitsuki::, 1.2::artist:kamiya_yuu::, 1.7::artist:nixeu::, 0.7::artist:wanke::, 0.7::artist:oekakizuki::, 0.8::artist:ogre_(illustogre)::, 1.1::artist:Kincora::, artist:john zhang, 0.6::neco::, 0.3::liduke::, artist:yunsang, artist:tokkyu, 0.6::artist:kim hyung tae, artist:abpart::, 0.15::osisio::, 0.5::artist:aoi_nagisa_(metalder)::, 0.6::artist:fajyobore::, 0.6::artist:meion::, 0.2::thirty 8ght::, 0.4::artist:blue gk::, 1.1::artist:akagi rio::, 2::soft colors::, dynamic lighting, soft shadows, 1.5::photorealistic::, realistic skin, smooth skin details, curvy, slim waist, defined waist, toned body, proportional body, -1.5::oily skin::, Delicate skin, perfect anatomy, 4::3D body::, 4::衣服3D::, -10::cel shading::, -20::3D face, realistic face::, 0.1::realistic feet::, 1.5::fair skin, luminous skin::, very pale skin, subtle pink undertones, faint rosy skin, soft skin highlights, 3.8::ultra_complexity, best_complexity::, 1.3::intricate iris texture, clearly defined pupils, natural eye reflections::, wide eyes, large eyes",
+      "custom_uc": "bad anatomy, bad proportions, bad hands, extra fingers, missing fingers, fused fingers, too many fingers, fewer fingers, poorly drawn hands, bad feet, extra toes, missing toes, fused toes, poorly drawn feet, extra limbs, missing limbs, fused limbs, malformed limbs, disconnected limbs, phantom limb, extra_leg, third_leg, backwards_hand, bunched_blanket, low detail, blurry, flat face, simple face, round childish face, overly wide face, square jaw, large nose, thick lips, chibi, cartoonish proportions, western comic style, american cartoon, flat eyes, empty eyes, triangle nose, dot nose, button nose, flat nose, pig nose, western face, european face, disproportional philtrum, out of focus, low sharpness, compression artifacts, buck teeth, Big Mouth, noise, deformed face, poorly drawn face, asymmetrical eyes, blurry face, bad face, distorted face, mutated face, extra eyes, cross-eyed, neck abnormality, long neck, plastic skin, doll-like skin, photorealistic, 3D, 3D render, plastic hair, synthetic hair, wig, unnatural hair, waxy skin, airbrushed, muted colors, pale colors, flat colors, desaturated, washed out, dull colors, grayscale, monochrome, sepia, overexposed, blown highlights, harsh lighting, oversaturated, fluorescent colors, neon colors, flat lighting, subsurface scattering error, messy lineart, sketch lines, noisy lines, rough sketch, artist:nameo_(judgemasterkou), artist:gaoo_(frpjx283), artist:kanon_(kurogane_knights), artist:mizuki_hitoshi, muscle, hair flaps, thick_eyebrows, bushy eyebrows, old man, ugly bastard, fat man, beer belly, stubble, facial hair, middle-aged, 2boys, multiple_boys, ntr, censored, mosaic censoring, bar censor",
+      "scale": 7.0,
+      "cfg_rescale": 0.6,
+      "ref_strength": 0,
+      "nsfw_ref_strength": 0
+    },
+    "jiaotouzi_general_raw": {
+      "label": "3D立体肉感衣褶×2D水灵日系萌脸（非自画像通用默认 · CFG 7.0 + rescale 0.6 + k_euler）",
+      "for_self": false,
+      "model": "nai-diffusion-5-full",
+      "sampler": "k_euler",
+      "noise_schedule": "karras",
+      "uc_preset": 3,
+      "quality_toggle": false,
+      "deliberate_euler_ancestral_bug": true,
+      "prefer_brownian": false,
+      "allow_sweat": true,
+      "artist_string": "year 2026, 8k, detailed, high detail, huge complexity, masterwork, masterpiece, best quality, very aesthetic, realistic photography, natural skin texture, natural lighting, realistic lighting, realistic fabric texture, realistic, hair texture, individual hair, strands, fine details, realistic material texture, 1.2::chromatic aberration::, aesthetic, newest, highres, ultra detailed, 1.5::delicate facial features, beautiful face::, gentle curve, depth of field, natural complexion, 1.1::realistic skin texture::, 1.2::pores::, -0.5::flat color, crudely drawn image::, contrast, 1.5::high contrast::, soft lighting, Clear and bright eyes, Skin texture, A face with volume, 1.2::Dark color::, 1.3::artist:freng::, 1.3::artist:kurono_mitsuki::, 1.2::artist:kamiya_yuu::, 1.7::artist:nixeu::, 0.7::artist:wanke::, 0.7::artist:oekakizuki::, 0.8::artist:ogre_(illustogre)::, 1.1::artist:Kincora::, artist:john zhang, 0.6::neco::, 0.3::liduke::, artist:yunsang, artist:tokkyu, 0.6::artist:kim hyung tae, artist:abpart::, 0.15::osisio::, 0.5::artist:aoi_nagisa_(metalder)::, 0.6::artist:fajyobore::, 0.6::artist:meion::, 0.2::thirty 8ght::, 0.4::artist:blue gk::, 1.1::artist:akagi rio::, 2::soft colors::, dynamic lighting, soft shadows, 1.5::photorealistic::, realistic skin, smooth skin details, curvy, slim waist, defined waist, toned body, proportional body, -1.5::oily skin::, Delicate skin, perfect anatomy, 4::3D body::, 4::衣服3D::, -10::cel shading::, -20::3D face, realistic face::, 0.1::realistic feet::, 1.5::fair skin, luminous skin::, very pale skin, subtle pink undertones, faint rosy skin, soft skin highlights, 3.8::ultra_complexity, best_complexity::, 1.3::intricate iris texture, clearly defined pupils, natural eye reflections::, wide eyes, large eyes",
+      "custom_uc": "bad anatomy, bad proportions, bad hands, extra fingers, missing fingers, fused fingers, too many fingers, fewer fingers, poorly drawn hands, bad feet, extra toes, missing toes, fused toes, poorly drawn feet, extra limbs, missing limbs, fused limbs, malformed limbs, disconnected limbs, phantom limb, extra_leg, third_leg, backwards_hand, bunched_blanket, low detail, blurry, flat face, simple face, round childish face, overly wide face, square jaw, large nose, thick lips, chibi, cartoonish proportions, western comic style, american cartoon, flat eyes, empty eyes, triangle nose, dot nose, button nose, flat nose, pig nose, western face, european face, disproportional philtrum, out of focus, low sharpness, compression artifacts, buck teeth, Big Mouth, noise, deformed face, poorly drawn face, asymmetrical eyes, blurry face, bad face, distorted face, mutated face, extra eyes, cross-eyed, neck abnormality, long neck, plastic skin, doll-like skin, photorealistic, 3D, 3D render, plastic hair, synthetic hair, wig, unnatural hair, waxy skin, airbrushed, muted colors, pale colors, flat colors, desaturated, washed out, dull colors, grayscale, monochrome, sepia, overexposed, blown highlights, harsh lighting, oversaturated, fluorescent colors, neon colors, flat lighting, subsurface scattering error, messy lineart, sketch lines, noisy lines, rough sketch, artist:nameo_(judgemasterkou), artist:gaoo_(frpjx283), artist:kanon_(kurogane_knights), artist:mizuki_hitoshi, muscle, hair flaps, thick_eyebrows, bushy eyebrows, old man, ugly bastard, fat man, beer belly, stubble, facial hair, middle-aged, 2boys, multiple_boys, ntr, censored, mosaic censoring, bar censor",
+      "scale": 7.0,
+      "cfg_rescale": 0.6
+    },
     "pop_cel": {
-      "label": "清爽描边赛璐璐（通用默认）",
+      "label": "清爽描边赛璐璐（2D备选）",
       "for_self": true,
       "model": "nai-diffusion-5-full",
       "artist_string": "anime coloring, crisp lineart, vibrant lighting",
@@ -23,7 +57,7 @@
       "nsfw_ref_strength": 0.70
     },
     "velvet_dusk": {
-      "label": "暮色柔焦薄涂（日常/私密氛围通用）",
+      "label": "暮色柔焦薄涂（日常/私密氛围备选）",
       "for_self": true,
       "model": "nai-diffusion-5-full",
       "artist_string": "soft watercolor lighting, warm dusk glow, depth of field, atmospheric haze",
@@ -44,7 +78,7 @@
       "ref_strength": 0.55
     },
     "graphic_sketch": {
-      "label": "通用插画速写（非自画像）",
+      "label": "通用插画速写（非自画像备选）",
       "for_self": false,
       "model": "nai-diffusion-5-full",
       "artist_string": "illustration, clean composition, cinematic lighting",
